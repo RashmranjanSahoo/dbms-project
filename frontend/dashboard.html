@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>LibraryMS — Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body class="dashboard-page">
+
+    <!-- ======================================================
+         SIDEBAR
+    ====================================================== -->
+    <aside class="sidebar" id="sidebar">
+
+        <!-- Branding -->
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-book-open-reader"></i>
+            <span>LibraryMS</span>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-link active" onclick="showSection('dashboard')">
+                <i class="fa fa-gauge"></i> Dashboard
+            </a>
+            <a href="#" class="nav-link" onclick="showSection('books')">
+                <i class="fa fa-book"></i> Books
+            </a>
+            <!-- Admin-only links (hidden for students via JS) -->
+            <a href="#" class="nav-link admin-only" onclick="showSection('users')">
+                <i class="fa fa-users"></i> Users
+            </a>
+            <a href="#" class="nav-link admin-only" onclick="showSection('issue')">
+                <i class="fa fa-arrow-right-from-bracket"></i> Issue Book
+            </a>
+            <a href="#" class="nav-link" onclick="showSection('transactions')">
+                <i class="fa fa-clock-rotate-left"></i> Transactions
+            </a>
+        </nav>
+
+        <!-- Logged-in user info at bottom of sidebar -->
+        <div class="sidebar-user">
+            <i class="fa fa-circle-user"></i>
+            <div>
+                <span id="sidebarUserName">Loading...</span>
+                <small id="sidebarUserRole">—</small>
+            </div>
+            <i class="fa fa-right-from-bracket logout-icon"
+               title="Logout" onclick="logout()"></i>
+        </div>
+
+    </aside>
+
+    <!-- ======================================================
+         MAIN CONTENT AREA
+    ====================================================== -->
+    <main class="main-content">
+
+        <!-- Top bar -->
+        <header class="topbar">
+            <!-- Hamburger for mobile -->
+            <button class="hamburger" onclick="toggleSidebar()">
+                <i class="fa fa-bars"></i>
+            </button>
+            <h2 id="pageTitle">Dashboard</h2>
+            <span id="topbarDate" class="topbar-date"></span>
+        </header>
+
+        <!-- ------------------------------------------------
+             SECTION: Dashboard Overview
+        ------------------------------------------------ -->
+        <section id="sec-dashboard" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <i class="fa fa-book"></i>
+                    <div>
+                        <h3 id="statTotalBooks">—</h3>
+                        <p>Total Books</p>
+                    </div>
+                </div>
+                <div class="stat-card green">
+                    <i class="fa fa-layer-group"></i>
+                    <div>
+                        <h3 id="statAvailable">—</h3>
+                        <p>Available Copies</p>
+                    </div>
+                </div>
+                <div class="stat-card orange">
+                    <i class="fa fa-arrow-right-from-bracket"></i>
+                    <div>
+                        <h3 id="statIssued">—</h3>
+                        <p>Books Issued</p>
+                    </div>
+                </div>
+                <div class="stat-card purple">
+                    <i class="fa fa-users"></i>
+                    <div>
+                        <h3 id="statUsers">—</h3>
+                        <p>Registered Users</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions Table -->
+            <div class="card mt-20">
+                <div class="card-header">
+                    <h3><i class="fa fa-clock-rotate-left"></i> Recent Transactions</h3>
+                </div>
+                <div class="table-wrapper">
+                    <table id="recentTxTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>User</th>
+                                <th>Book</th>
+                                <th>Issue Date</th>
+                                <th>Return Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentTxBody">
+                            <tr><td colspan="6" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ------------------------------------------------
+             SECTION: Books Management
+        ------------------------------------------------ -->
+        <section id="sec-books" class="section hidden">
+
+            <div class="section-toolbar">
+                <!-- Search -->
+                <div class="search-box">
+                    <i class="fa fa-search"></i>
+                    <input type="text" id="bookSearch"
+                           placeholder="Search by title, author, ISBN..."
+                           oninput="searchBooks()" />
+                </div>
+                <!-- Add book button (admin only) -->
+                <button class="btn-primary admin-only"
+                        onclick="openBookModal()">
+                    <i class="fa fa-plus"></i> Add Book
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="table-wrapper">
+                    <table id="booksTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th>ISBN</th>
+                                <th>Qty</th>
+                                <th>Available</th>
+                                <th class="admin-only">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="booksTableBody">
+                            <tr><td colspan="7" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ------------------------------------------------
+             SECTION: Users (Admin only)
+        ------------------------------------------------ -->
+        <section id="sec-users" class="section hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fa fa-users"></i> Registered Users</h3>
+                </div>
+                <div class="table-wrapper">
+                    <table id="usersTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr><td colspan="5" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ------------------------------------------------
+             SECTION: Issue Book (Admin only)
+        ------------------------------------------------ -->
+        <section id="sec-issue" class="section hidden">
+            <div class="card issue-card">
+                <div class="card-header">
+                    <h3><i class="fa fa-arrow-right-from-bracket"></i> Issue a Book</h3>
+                </div>
+
+                <div class="issue-form">
+                    <div class="form-group">
+                        <label><i class="fa fa-user"></i> Select User</label>
+                        <select id="issueUserId">
+                            <option value="">— Select a user —</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa fa-book"></i> Select Book</label>
+                        <select id="issueBookId">
+                            <option value="">— Select a book —</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa fa-calendar"></i> Issue Date</label>
+                        <input type="date" id="issueDate" />
+                    </div>
+
+                    <div id="issueMsg" class="msg-box hidden"></div>
+
+                    <button class="btn-primary" onclick="issueBook()">
+                        <i class="fa fa-paper-plane"></i> Issue Book
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ------------------------------------------------
+             SECTION: Transactions Log
+        ------------------------------------------------ -->
+        <section id="sec-transactions" class="section hidden">
+
+            <div class="section-toolbar">
+                <div class="filter-tabs">
+                    <button class="filter-btn active"
+                            onclick="filterTransactions('all', this)">All</button>
+                    <button class="filter-btn"
+                            onclick="filterTransactions('issued', this)">Issued</button>
+                    <button class="filter-btn"
+                            onclick="filterTransactions('returned', this)">Returned</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="table-wrapper">
+                    <table id="txTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>User</th>
+                                <th>Book</th>
+                                <th>Issue Date</th>
+                                <th>Return Date</th>
+                                <th>Status</th>
+                                <th class="admin-only">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="txTableBody">
+                            <tr><td colspan="7" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main><!-- end .main-content -->
+
+    <!-- ======================================================
+         MODAL: Add / Edit Book
+    ====================================================== -->
+    <div id="bookModal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Book</h3>
+                <i class="fa fa-xmark modal-close"
+                   onclick="closeBookModal()"></i>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="modalBookId" />
+
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="modalBookTitle" placeholder="Book title" />
+                </div>
+                <div class="form-group">
+                    <label>Author</label>
+                    <input type="text" id="modalBookAuthor" placeholder="Author name" />
+                </div>
+                <div class="form-group">
+                    <label>ISBN</label>
+                    <input type="text" id="modalBookIsbn" placeholder="978-XXXXXXXXXX" />
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" id="modalBookQty"
+                           placeholder="Number of copies" min="1" />
+                </div>
+
+                <div id="modalMsg" class="msg-box hidden"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeBookModal()">
+                    Cancel
+                </button>
+                <button class="btn-primary" onclick="saveBook()">
+                    <i class="fa fa-floppy-disk"></i> Save Book
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================
+         MODAL: Return Book Confirmation
+    ====================================================== -->
+    <div id="returnModal" class="modal-overlay hidden">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h3>Return Book</h3>
+                <i class="fa fa-xmark modal-close"
+                   onclick="closeReturnModal()"></i>
+            </div>
+            <div class="modal-body">
+                <p>Confirm return for transaction <strong id="returnTxId"></strong>?</p>
+                <div class="form-group mt-10">
+                    <label><i class="fa fa-calendar"></i> Return Date</label>
+                    <input type="date" id="returnDate" />
+                </div>
+                <div id="returnMsg" class="msg-box hidden"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeReturnModal()">
+                    Cancel
+                </button>
+                <button class="btn-primary" onclick="confirmReturn()">
+                    <i class="fa fa-rotate-left"></i> Confirm Return
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

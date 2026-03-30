@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Library Management System — Login</title>
+    <link rel="stylesheet" href="style.css" />
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body class="auth-page">
+
+    <!-- ======================================================
+         LOGIN CARD
+    ====================================================== -->
+    <div class="auth-container">
+
+        <!-- Logo / Header -->
+        <div class="auth-header">
+            <i class="fa-solid fa-book-open-reader auth-icon"></i>
+            <h1>LibraryMS</h1>
+            <p>College Library Management System</p>
+        </div>
+
+        <!-- Tab Switcher: Login / Register -->
+        <div class="tab-switcher">
+            <button class="tab-btn active" id="loginTab"
+                    onclick="switchTab('login')">
+                Login
+            </button>
+            <button class="tab-btn" id="registerTab"
+                    onclick="switchTab('register')">
+                Register
+            </button>
+        </div>
+
+        <!-- ------------------------------------------------
+             LOGIN FORM
+        ------------------------------------------------ -->
+        <form id="loginForm" class="auth-form">
+            <div class="form-group">
+                <label for="loginEmail">
+                    <i class="fa fa-envelope"></i> Email
+                </label>
+                <input
+                    type="email"
+                    id="loginEmail"
+                    placeholder="admin@library.com"
+                    required
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="loginPassword">
+                    <i class="fa fa-lock"></i> Password
+                </label>
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="loginPassword"
+                        placeholder="Enter your password"
+                        required
+                    />
+                    <i class="fa fa-eye toggle-pwd"
+                       onclick="togglePassword('loginPassword', this)">
+                    </i>
+                </div>
+            </div>
+
+            <!-- Error / Success message area -->
+            <div id="loginMsg" class="msg-box hidden"></div>
+
+            <button type="submit" class="btn-primary" id="loginBtn">
+                <i class="fa fa-sign-in-alt"></i> Login
+            </button>
+        </form>
+
+        <!-- ------------------------------------------------
+             REGISTER FORM (hidden by default)
+        ------------------------------------------------ -->
+        <form id="registerForm" class="auth-form hidden">
+            <div class="form-group">
+                <label for="regName">
+                    <i class="fa fa-user"></i> Full Name
+                </label>
+                <input
+                    type="text"
+                    id="regName"
+                    placeholder="John Doe"
+                    required
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="regEmail">
+                    <i class="fa fa-envelope"></i> Email
+                </label>
+                <input
+                    type="email"
+                    id="regEmail"
+                    placeholder="student@college.com"
+                    required
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="regPassword">
+                    <i class="fa fa-lock"></i> Password
+                </label>
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="regPassword"
+                        placeholder="Minimum 6 characters"
+                        required
+                    />
+                    <i class="fa fa-eye toggle-pwd"
+                       onclick="togglePassword('regPassword', this)">
+                    </i>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="regRole">
+                    <i class="fa fa-user-tag"></i> Role
+                </label>
+                <select id="regRole">
+                    <option value="student">Student</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+
+            <!-- Error / Success message area -->
+            <div id="registerMsg" class="msg-box hidden"></div>
+
+            <button type="submit" class="btn-primary" id="registerBtn">
+                <i class="fa fa-user-plus"></i> Register
+            </button>
+        </form>
+
+        <!-- Footer note -->
+        <p class="auth-footer">
+            Default admin → <strong>admin@library.com</strong>
+            / <strong>admin123</strong>
+        </p>
+
+    </div><!-- end .auth-container -->
+
+    <script src="script.js"></script>
+</body>
+</html>
